@@ -805,9 +805,10 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   var MAPF='"Libre Franklin",Arial,sans-serif';   /* every word drawn on the globe and the map: one family, regular and bold (用户 11-13) */
 
   /* ---------- data: geometry is delta-encoded in 0.01 degree ---------- */
-  function dec(a){var o=new Array(a.length/2),x=0,y=0;for(var i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];o[i/2]=[x/100,y/100]}return o}
-  function geoOf(src){return {land:{type:'MultiPolygon',coordinates:src.land.map(function(p){return p.map(dec)})},
-    world:{type:'MultiLineString',coordinates:src.world.map(dec)},
+  function decq(a,q){var o=new Array(a.length/2),x=0,y=0;for(var i=0;i<a.length;i+=2){x+=a[i];y+=a[i+1];o[i/2]=[x/q,y/q]}return o}
+  function dec(a){return decq(a,100)}
+  function geoOf(src){var d=src.q?function(a){return decq(a,src.q)}:dec;   /* fine.js is in 0.001 degree (q: 1000) */return {land:{type:'MultiPolygon',coordinates:src.land.map(function(p){return p.map(d)})},
+    world:{type:'MultiLineString',coordinates:src.world.map(d)},
     cn:{type:'MultiLineString',coordinates:(src.cn||CORE.cn).map(dec)},dash:{type:'MultiLineString',coordinates:(src.dash||CORE.dash).map(dec)}}}
   var GEO=HAS?geoOf(CORE):null,GEOD=null;
   var PLACES=HAS?CORE.places:[],STAYS=HAS?CORE.stays:[];
@@ -1185,7 +1186,10 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
       o.grat=new Path2D();d3.geoPath(pr,o.grat)(d3.geoGraticule().step([step,step])());
       o.sphere=new Path2D();d3.geoPath(pr,o.sphere)({type:'Sphere'});return o;
     }
-    var PB=paths(BASE,GEO,15);
+    var PB=paths(BASE,GEO,15),PBC=PB,PBF=null,fload=0,FINE_AT=40;   /* PBC: 1:110m, then 1:50m; PBF: 1:10m, drawn from FINE_AT pixels a degree (11-29) */
+    function fine(){if(fload)return;fload=1;   /* the 1:10m coastline and borders come in when the map is first zoomed in close */
+      var go=function(){PBF=paths(BASE,geoOf(window.FINE),15);if(live)drawA()};
+      if(window.FINE)go();else{var sf=document.createElement('script');sf.src='assets/fine.js?v=7tyhc';sf.onload=go;document.head.appendChild(sf)}}
     var box,c,x,W=0,H=0,dpr=1,s0=1,off=[0,0],T=d3.zoomIdentity,zoom,layers={t:true,b:true,p:true,w:true},upto=1e9,sel=-1,hov=-1,live=false,card,hits=[],hot=[],routeP=null,segP=null,planP=null,pastP=null,FADE={},fadeMore=false,fadeRaf=0,lit=0,cont='';
     var CONT={EU:'Europe',AS:'Asia',NA:'North America',SA:'South America',AF:'Africa',OC:'Oceania'};
     var CTRY={DE:'Germany',ES:'Spain',ME:'Montenegro',AL:'Albania',MK:'North Macedonia',BG:'Bulgaria',PL:'Poland',RO:'Romania',HU:'Hungary',SK:'Slovakia',EE:'Estonia',FR:'France',IT:'Italy',CH:'Switzerland',NL:'Netherlands',AT:'Austria',SI:'Slovenia',HR:'Croatia',DK:'Denmark',SE:'Sweden',CZ:'Czechia',BE:'Belgium',BA:'Bosnia & Herzegovina',US:'United States',CN:'China',JP:'Japan',PT:'Portugal',TR:'Türkiye',LT:'Lithuania',LV:'Latvia',FI:'Finland',RU:'Russia',VN:'Vietnam',TH:'Thailand',RS:'Serbia',MX:'Mexico',LA:'Laos',SG:'Singapore',MY:'Malaysia',AE:'UAE',XK:'Kosovo',VA:'Vatican',SM:'San Marino',MC:'Monaco',LU:'Luxembourg',AD:'Andorra',KR:'Korea',CA:'Canada'};
@@ -1417,6 +1421,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     function drawA(){
       if(!live||!W)return;var k=T.k,u=1/(k*s0),d=ppd(),now=performance.now(),sg=curSeg(),last=Math.min(upto,STAYS.length-1);fadeMore=false;
       x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,W,H);
+      if(d>=FINE_AT*.6)fine();PB=PBF&&d>=FINE_AT?PBF:PBC;
       x.save();x.translate(T.x,T.y);x.scale(k,k);x.translate(off[0],off[1]);x.scale(s0,s0);x.lineJoin='round';x.lineCap='round';
       x.fillStyle=col.sheet;x.fill(PB.sphere);
       x.strokeStyle=col.grid;x.lineWidth=.6*u;x.stroke(PB.grat);
@@ -1576,8 +1581,8 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     function setMode(){sizeA();if(!T.k||T===d3.zoomIdentity)fitBox(VIEWS.world,true)}
     function detail(){ /* the 1:50m coastline comes in a moment later, and only for this page */
       if(!WAT&&!wload){wload=1;if(window.WATER)waterIn();else{var sw=document.createElement('script');sw.src='assets/water.js?v=1pwaazp';sw.onload=waterIn;document.head.appendChild(sw)}}
-      if(GEOD||window.DETAIL){if(!GEOD&&window.DETAIL){GEOD=geoOf(window.DETAIL);PB=paths(BASE,GEOD,15)}return}
-      var sc=document.createElement('script');sc.src='assets/detail.js?v=oyrzq5';sc.onload=function(){GEOD=geoOf(window.DETAIL);PB=paths(BASE,GEOD,15);if(live)drawA()};document.head.appendChild(sc);
+      if(GEOD||window.DETAIL){if(!GEOD&&window.DETAIL){GEOD=geoOf(window.DETAIL);PB=PBC=paths(BASE,GEOD,15)}return}
+      var sc=document.createElement('script');sc.src='assets/detail.js?v=oyrzq5';sc.onload=function(){GEOD=geoOf(window.DETAIL);PB=PBC=paths(BASE,GEOD,15);if(live)drawA()};document.head.appendChild(sc);
     }
     function span(a,e){var x=day(STAYS[a][1]),y=STAYS[e][2]?day(STAYS[e][2]):'now';return x.replace(/ \d{4}$/,'')+' – '+y.replace(/ \d{4}$/,'')}
     function fromTo(g){var a=nameOf(STAYS[g.a][0]),e=nameOf(STAYS[g.e][0]);return a===e?a+' and back':a+' → '+e}
