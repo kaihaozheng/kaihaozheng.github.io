@@ -1,1 +1,1 @@
-window.NOW={"n":"Pittsburgh","x":-80.25,"y":40.5,"since":"2026-11-29","built":"2026-11-29"};
+window.NOW={"n":"Pittsburgh","x":-80.25,"y":40.5,"since":"2026-11-29","built":"2026-11-30"};
