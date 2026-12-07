@@ -1,1 +1,1 @@
-window.NOW={"n":"San Jose","x":-121.89,"y":37.34,"since":"2026-12-03","built":"2026-12-04"};
+window.NOW={"n":"Point Lobos","x":-121.94,"y":36.51,"since":"2026-12-06","built":"2026-12-07"};
