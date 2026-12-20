@@ -1,1 +1,1 @@
-window.NOW={"n":"Calgary","x":-114.06,"y":51.05,"since":"2026-12-13","built":"2026-12-14"};
+window.NOW={"n":"Guadalajara","x":-103.34,"y":20.68,"since":"2026-12-18","built":"2026-12-20"};
