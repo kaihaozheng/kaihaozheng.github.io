@@ -1441,10 +1441,10 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
       if(layers.t){
         if(!routeP){var on=sg&&sg.a!==undefined&&sg.a<=last,se=on?Math.min(sg.e,last):0;
           routeP=[arcPath(bpt,0,last,60,0),arcPath(bpt,0,last,60,1),on?arcPath(bpt,sg.a,se,60,0):null,on?arcPath(bpt,sg.a,se,60,1):null]}
-        x.strokeStyle=col.amber;x.globalAlpha=sg?.2:QUIET&&d>=9?.6:.8;x.lineWidth=1.7*u;x.stroke(routeP[0]);
+        x.strokeStyle=col.amber;x.globalAlpha=sg?.14:QUIET&&d>=9?.3:d<16?.3:.42;x.lineWidth=.95*u;x.stroke(routeP[0]);
         x.setLineDash([5*u,4*u]);x.strokeStyle=col.pencil;x.globalAlpha=sg?.25:QUIET&&d>=9?.55:.75;x.lineWidth=1.2*u;x.stroke(routeP[1]);   /* flown over, not travelled through */
         if(routeP[3]){x.strokeStyle=col.amber;x.globalAlpha=.9;x.lineWidth=1.8*u;x.stroke(routeP[3])}x.setLineDash([]);
-        if(routeP[2]){x.strokeStyle=col.amber;x.globalAlpha=.95;x.lineWidth=2.6*u;x.stroke(routeP[2])}x.globalAlpha=1;
+        if(routeP[2]){x.strokeStyle=col.amber;x.globalAlpha=.95;x.lineWidth=1.6*u;x.stroke(routeP[2])}x.globalAlpha=1;
       }
       x.restore();
       var items=[];PLACES.forEach(function(p,i){if(!shown(i))return;var q=scr(p);if(q[0]<-30||q[1]<-30||q[0]>W+30||q[1]>H+30)return;items.push({i:i,k:p.k,x:q[0],y:q[1],dim:!!sg&&!sg.ids[i],quiet:QUIET&&!sg&&d>=9})});
