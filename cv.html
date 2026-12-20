@@ -181,7 +181,7 @@ dl.f dd{margin:0}
 .tpass.fly .pline svg{left:calc(100% - var(--u)*1.6)}
 .tpass .pmeta{display:flex;gap:calc(var(--u)*.9);padding-top:calc(var(--u)*.5)}
 .tpass .pmeta b{display:block;font:500 calc(var(--u)*.78)/1.3 var(--pass);white-space:nowrap}
-.tpass .pstub b{font:500 calc(var(--u)*.95)/1.2 var(--pass);text-transform:uppercase;letter-spacing:.02em}
+.tpass .pstub b{font:500 calc(var(--u)*.95)/1.2 var(--pass);text-transform:uppercase;letter-spacing:.02em;hyphens:manual;overflow-wrap:anywhere}   /* a long word breaks with a hyphen, same size (用户 12-20) */
 .tpass .bars{display:block;height:calc(var(--u)*1.3);margin:calc(var(--u)*.4) 0 calc(var(--u)*.35);background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 9px,var(--ink) 9px 12px,transparent 12px 14px,var(--ink) 14px 15px,transparent 15px 17px)}
 .tpass .stamp{margin-top:auto;font-size:calc(var(--u)*.62);letter-spacing:.08em;color:var(--amber);opacity:0;transform:scale(1.6) rotate(-8deg);transition:opacity .2s,transform .25s cubic-bezier(.2,1.6,.4,1)}
 .tpass.ok .stamp{opacity:1;transform:none}
@@ -470,7 +470,7 @@ function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function ease(t){t=Math.max(0,Math.min(1,t));return 1-Math.pow(1-t,3)}
 function inout(t){t=Math.max(0,Math.min(1,t));return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2}
 function flapText(el,to,start,step){ /* B612 flaps on the pass: roll, then land left to right */
-  var n=0,len=to.length;(function f(){n++;var out='';for(var i=0;i<len;i++){out+=(to[i]===' '||n>start+i*step)?to[i]:GLYPHS[(Math.random()*36)|0]}el.textContent=out;if(n<=start+len*step)setTimeout(f,45)})();
+  var n=0,len=to.length;(function f(){n++;var out='';for(var i=0;i<len;i++){out+=(to[i]===' '||to[i]==='\u00ad'||n>start+i*step)?to[i]:GLYPHS[(Math.random()*36)|0]}el.textContent=out;if(n<=start+len*step)setTimeout(f,45)})();
 }
 function passEl(){
   var d=document.createElement('div');d.className='tpass';
@@ -478,7 +478,7 @@ function passEl(){
     '<span class="pmain"><span class="lab" data-f="BOARDING NOW · GATE 02">&nbsp;</span><span class="end">More of me</span>'+
     '<span class="proute"><span><b data-f="CV">&nbsp;</b><span class="lab">ACADEMIC</span></span><span class="pline"><svg viewBox="0 0 24 24"><path d="M2.5 12.8l2-.7 3 1.6 4.3-1.5L6 5.6l2.2-.8 8.2 5.8 3.9-1.4c1.2-.4 2.4.1 2.7 1 .3.9-.4 2-1.6 2.4L6.3 17.9z"/></svg></span><span class="to"><b data-f="ME">&nbsp;</b><span class="lab">SKETCHPAD</span></span></span>'+
     '<span class="pmeta"><span><span class="lab">PASSENGER</span><b data-f="ZHENG / KAIHAO">&nbsp;</b></span><span><span class="lab">SEAT</span><b data-f="2027">&nbsp;</b></span></span></span>'+
-    '<span class="pstub"><span class="lab">NOW AT</span><b data-f="'+NOW.n.toUpperCase().replace(/[&<>"]/g,'')+'">&nbsp;</b><span class="bars"></span><span class="stamp">BOARDED ✓</span></span>';
+    '<span class="pstub"><span class="lab">NOW AT</span><b data-f="'+NOW.n.toUpperCase().replace(/[&<>"]/g,'').replace(/[^\s-]{9,}/g,function(w){return w.split('').join('\u00ad')})+'">&nbsp;</b><span class="bars"></span><span class="stamp">BOARDED ✓</span></span>';
   return d;
 }
 function globeOut(){
