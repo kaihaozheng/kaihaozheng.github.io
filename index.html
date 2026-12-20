@@ -184,7 +184,8 @@ body.noting .mk{display:grid}
 .pline svg{position:absolute;left:50%;top:50%;width:calc(var(--u)*1.3);height:calc(var(--u)*1.3);margin:calc(var(--u)*-.65) 0 0 calc(var(--u)*-.65);fill:var(--ink);background:var(--sheet);padding:0 calc(var(--u)*.15);box-sizing:content-box}
 .pmeta{display:flex;gap:calc(var(--u)*.9);padding-top:calc(var(--u)*.5)}
 .pmeta b{display:block;font:500 calc(var(--u)*.78)/1.3 var(--pass);white-space:nowrap}
-.pstub b{font:500 calc(var(--u)*.95)/1.2 var(--pass);text-transform:uppercase;letter-spacing:.02em}
+.pstub b{font:500 calc(var(--u)*.95)/1.2 var(--pass);text-transform:uppercase;letter-spacing:.02em;hyphens:manual;overflow-wrap:anywhere}
+/* a word too long for the stub (GUADALAJARA) breaks onto the next line with a hyphen, same size (用户 12-20: 不缩字体，太长就分行打 hyphen) */
 .pstub .since{font-size:calc(var(--u)*.56);line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:var(--pencil)}
 .bars{display:block;height:calc(var(--u)*1.3);margin:calc(var(--u)*.4) 0 calc(var(--u)*.35);background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 9px,var(--ink) 9px 12px,transparent 12px 14px,var(--ink) 14px 15px,transparent 15px 17px)}
 .pstub .dayn{display:flex;align-items:baseline;gap:calc(var(--u)*.4)}
@@ -371,7 +372,7 @@ body.noting .mk{display:grid}
 .legend label{display:flex;align-items:center;gap:.45rem;cursor:pointer;font-size:.97rem;line-height:1.3}
 .legend input{width:1rem;height:1rem;accent-color:var(--amber);flex:none;margin:0}
 .legend .key{flex:none;width:.8rem;height:.8rem;border-radius:50%}
-.key.t{background:var(--amber)}.key.all{background:radial-gradient(circle,var(--amber) 0 22%,transparent 24%) 0 0/6px 6px}.key.w{border-radius:0;width:1.3rem;height:0;border-top:2px solid var(--water);opacity:.6}.key.b{background:var(--pencil)}.key.p{border:0;border-radius:0;width:1.3rem;height:0;border-top:2px dashed var(--pencil)}
+.key.t{background:var(--amber)}.key.all{background:radial-gradient(circle,var(--amber) 0 22%,transparent 24%) 0 0/6px 6px}.key.w{border-radius:0;width:1.3rem;height:0;border-top:2px solid var(--water);opacity:.6}.key.b{background:var(--pencil)}.key.p{border:0;border-radius:0;width:1.3rem;height:0;border-top:1px dashed var(--pencil);opacity:.8}
 .legend small{font:.69rem var(--mono);color:var(--pencil)}
 .mapbox{position:relative;height:min(clamp(24rem,calc(100vh - 19rem),50rem),72vw);min-height:15rem;background:var(--sea);box-shadow:var(--lift-hi);overflow:hidden}
 .mapbox canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;transition:opacity .35s}
@@ -790,7 +791,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   if(window.parent!==window){try{var b=window.parent.document.getElementById('back');if(b){b.click();return}}catch(_){}}
   var k=document.createElement('div');k.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#000;opacity:0;transition:opacity .17s ease-in';document.body.appendChild(k);void k.offsetWidth;k.style.opacity='1';
   try{sessionStorage.setItem('toCV','1')}catch(_){}setTimeout(function(){location.href='cv.html'},180)});</script>
-<script src="assets/core.js?v=o7vwgk"></script>
+<script src="assets/core.js?v=1oekmra"></script>
 <script>
 (function(){
   'use strict';
@@ -1244,7 +1245,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 
     /* marks shared by the zoomable map and the frames: what is drawn depends on how much room there is */
     function marks(x,items,o,w,h,now){
-      var hs=[],ht=[],placed=[];
+      var hs=[],ht=[],placed=(o.avoid||[]).slice();
       function free(bx){if(bx[0]<2||bx[1]<2||bx[2]>w-2||bx[3]>h-2)return false;for(var j=0;j<placed.length;j++){var q=placed[j];if(bx[0]<q[2]&&bx[2]>q[0]&&bx[1]<q[3]&&bx[3]>q[1])return false}return true}
       function halo(t,px,py,fill){x.lineWidth=3.5;x.strokeStyle=col.sheet;x.strokeText(t,px,py);x.fillStyle=fill||col.ink;x.fillText(t,px,py)}
       items.forEach(function(q){q.r=q.k==='p'?Math.max(2,o.r0-.5):o.r0});
@@ -1435,24 +1436,26 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
         TRIPS.forEach(function(t,k){var on=sg&&sg.tr&&sg.tr.indexOf(k)>=0;x.strokeStyle=on?col.ink:col.pencil;x.globalAlpha=on?.85:sg?.06:(QUIET&&d>=9?.2:d<16?.22:.32);x.lineWidth=(on?1.5:.7)*u;x.stroke(pastP[k])});x.globalAlpha=1;
       }
       if(layers.p){ /* the road ahead: one long dashed line from where I am, round the rest of the world and home */
-        if(!planP)planP=planLine(BASE);x.setLineDash([9*u,7*u]);x.strokeStyle=col.ink;x.globalAlpha=QUIET&&d>=9?.32:.5;x.lineWidth=1.8*u;x.stroke(planP);x.setLineDash([]);x.globalAlpha=1}
+        if(!planP)planP=planLine(BASE);x.setLineDash([4*u,5*u]);x.strokeStyle=col.pencil;x.globalAlpha=QUIET&&d>=9?.35:.55;x.lineWidth=.8*u;   /* thin and pale: only a plan; the road travelled is the strong line (用户 12-20) */
+        x.stroke(planP);x.setLineDash([]);x.globalAlpha=1}
       if(layers.t){
         if(!routeP){var on=sg&&sg.a!==undefined&&sg.a<=last,se=on?Math.min(sg.e,last):0;
           routeP=[arcPath(bpt,0,last,60,0),arcPath(bpt,0,last,60,1),on?arcPath(bpt,sg.a,se,60,0):null,on?arcPath(bpt,sg.a,se,60,1):null]}
-        x.strokeStyle=col.amber;x.globalAlpha=sg?.14:QUIET&&d>=9?.3:d<16?.3:.42;x.lineWidth=.95*u;x.stroke(routeP[0]);
-        x.setLineDash([5*u,4*u]);x.strokeStyle=col.pencil;x.globalAlpha=sg?.25:QUIET&&d>=9?.4:.65;x.lineWidth=.9*u;x.stroke(routeP[1]);   /* flown over, not travelled through */
-        if(routeP[3]){x.strokeStyle=col.amber;x.globalAlpha=.9;x.lineWidth=1.2*u;x.stroke(routeP[3])}x.setLineDash([]);
-        if(routeP[2]){x.strokeStyle=col.amber;x.globalAlpha=.95;x.lineWidth=1.6*u;x.stroke(routeP[2])}x.globalAlpha=1;
+        x.strokeStyle=col.amber;x.globalAlpha=sg?.2:QUIET&&d>=9?.6:.8;x.lineWidth=1.7*u;x.stroke(routeP[0]);
+        x.setLineDash([5*u,4*u]);x.strokeStyle=col.pencil;x.globalAlpha=sg?.25:QUIET&&d>=9?.55:.75;x.lineWidth=1.2*u;x.stroke(routeP[1]);   /* flown over, not travelled through */
+        if(routeP[3]){x.strokeStyle=col.amber;x.globalAlpha=.9;x.lineWidth=1.8*u;x.stroke(routeP[3])}x.setLineDash([]);
+        if(routeP[2]){x.strokeStyle=col.amber;x.globalAlpha=.95;x.lineWidth=2.6*u;x.stroke(routeP[2])}x.globalAlpha=1;
       }
       x.restore();
       var items=[];PLACES.forEach(function(p,i){if(!shown(i))return;var q=scr(p);if(q[0]<-30||q[1]<-30||q[0]>W+30||q[1]>H+30)return;items.push({i:i,k:p.k,x:q[0],y:q[1],dim:!!sg&&!sg.ids[i],quiet:QUIET&&!sg&&d>=9})});
+      var planBx=[];
       if(layers.p){ /* its stops, named */
         x.save();x.font='11px '+MAPF;x.textBaseline='middle';x.lineJoin='round';
         PLAN.forEach(function(pt,j){if(!j)return;var b=BASE([pt[0],pt[1]]);if(!b)return;var q=scr({bx:b[0],by:b[1]});if(q[0]<-40||q[0]>W+40||q[1]<-20||q[1]>H+20)return;
           x.beginPath();x.arc(q[0],q[1],3,0,6.2832);x.fillStyle=col.sheet;x.fill();x.strokeStyle=col.pencil;x.lineWidth=1.2;x.stroke();
-          if(j===PLAN.length-1)return;var left=pt[3]==='l';x.textAlign=left?'right':'left';x.lineWidth=3;x.strokeStyle=col.sea;x.strokeText(pt[2],q[0]+(left?-7:7),q[1]);x.fillStyle=col.pencil;x.fillText(pt[2],q[0]+(left?-7:7),q[1])});
+          if(j===PLAN.length-1)return;var left=pt[3]==='l';x.textAlign=left?'right':'left';var tw=x.measureText(pt[2]).width,tx=q[0]+(left?-7-tw:7);planBx.push([q[0]-4,q[1]-8,q[0]+4,q[1]+8],[tx-2,q[1]-8,tx+tw+2,q[1]+8]);x.lineWidth=3;x.strokeStyle=col.sea;x.strokeText(pt[2],q[0]+(left?-7:7),q[1]);x.fillStyle=col.pencil;x.fillText(pt[2],q[0]+(left?-7:7),q[1])});
         x.restore()}
-      var o={quiet:QUIET&&!sg&&d>=9,r0:Math.max(1.5,Math.min(3.6,1.2+d*.04)),groups:d<9?'continent':d<50&&!(QUIET&&sg&&!S.seg)?'country':null,cityMin:d<16?1e9:d<34?3:d<60?2:0,ends:endsOf(sg),force:sg&&sg.id&&sg.id.charAt(0)==='b'?sg.ids:null};   /* an earlier trip picked out: name all its places */
+      var o={quiet:QUIET&&!sg&&d>=9,r0:Math.max(1.5,Math.min(3.6,1.2+d*.04)),groups:d<9?'continent':d<50&&!(QUIET&&sg&&!S.seg)?'country':null,cityMin:d<16?1e9:d<34?3:d<60?2:0,ends:endsOf(sg),force:sg&&sg.id&&sg.id.charAt(0)==='b'?sg.ids:null,avoid:planBx};   /* an earlier trip picked out: name all its places */
       var m=marks(x,items,o,W,H,now);hits=m.hits;hot=m.hot;riverNames(m.placed.concat(m.hits.map(function(q){return [q.x-q.r-2,q.y-q.r-2,q.x+q.r+2,q.y+q.r+2]})),now);   /* river names keep off every place mark too */
       for(var fk in FADE)if(FADE[fk].seen!==now)delete FADE[fk];
       if(fadeMore&&!fadeRaf)fadeRaf=requestAnimationFrame(function(){fadeRaf=0;drawA()});
@@ -1727,13 +1730,13 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
       '</div></div>';
   }
   function passHTML(){
-    var first=STAYS[0];
+    var first=STAYS[0],nowN=String(NOW.n).replace(/[^\s-]{9,}/g,function(w){return w.split('').join('\u00ad')});   /* soft hyphens: only used where the line runs out */
     return '<button type="button" class="pass" data-go="travels" data-paper="traveler" aria-label="I am a traveler: go to the map">'+mk(5)+
       '<span class="pband"><i>BOARDING PASS</i></span>'+
       '<span class="pmain"><span class="lab">ROUND THE WORLD · ONGOING</span><span class="end">The slow way round</span>'+
         '<span class="proute"><span><b>PEK</b><span class="lab">BEIJING · '+day(first[1]).toUpperCase()+'</span></span><span class="pline">'+PLANE+'</span><span class="to"><b>RTW</b><span class="lab">STILL GOING</span></span></span>'+
         '<span class="pmeta"><span><span class="lab">PASSENGER</span><b>ZHENG / KAIHAO</b></span><span><span class="lab">PLACES</span><b>'+nTrip+'</b></span><span><span class="lab">STAYS</span><b>'+STAYS.length+'</b></span></span></span>'+
-      '<span class="pstub"><span class="lab">NOW AT</span><b>'+NOW.n+'</b><span class="since">since '+day(LAST[1]).replace(/ \d{4}$/,'')+'</span><span class="bars"></span><span class="dayn"><span class="lab">DAY</span><b>'+DAYN+'</b></span><span class="open">OPEN THE MAP →</span></span>'+
+      '<span class="pstub"><span class="lab">NOW AT</span><b>'+nowN+'</b><span class="since">since '+day(LAST[1]).replace(/ \d{4}$/,'')+'</span><span class="bars"></span><span class="dayn"><span class="lab">DAY</span><b>'+DAYN+'</b></span><span class="open">OPEN THE MAP →</span></span>'+
       '</button>';
   }
   function rcardHTML(){
